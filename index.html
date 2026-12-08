@@ -8,26 +8,35 @@
 :root{--bg:#fdeeea;--blue:#1f5c8f;--ink:#14243a}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font-family:'Helvetica Neue',Arial,sans-serif;min-height:100vh;padding:48px 24px 32px}
-body::before,body::after{content:"";position:fixed;top:12px;width:24px;height:24px;
+body{background:var(--bg);color:var(--ink);font-family:'Helvetica Neue',Arial,sans-serif;min-height:100vh;padding:64px 28px 40px}
+body::before,body::after{content:"";position:fixed;top:16px;width:28px;height:28px;
   background:linear-gradient(var(--ink),var(--ink)) center/2px 100% no-repeat,linear-gradient(var(--ink),var(--ink)) center/100% 2px no-repeat}
-body::before{left:12px}body::after{right:12px}
-.meta{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:11px;margin-bottom:4px}
+body::before{left:16px}body::after{right:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 36px;font-size:11px;margin-bottom:6px}
 .meta b{display:block;font-weight:700}
-h1{font-size:clamp(56px,20vw,120px);line-height:.95;letter-spacing:-.05em;font-weight:900;
+h1{font-size:clamp(64px,17vw,190px);line-height:.95;letter-spacing:-.05em;font-weight:900;
   background:linear-gradient(180deg,var(--blue) 55%,#e9a77f);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tabs{display:flex;gap:8px;margin:22px 0 6px}
-.tab{flex:1;font:inherit;font-weight:700;padding:10px;background:transparent;color:var(--ink);border:2px solid var(--ink);cursor:pointer}
-.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
-form{display:grid;gap:14px;max-width:480px}
-#extra{display:grid;gap:14px}
-input,textarea{font:inherit;padding:10px 2px;border:0;border-bottom:2px solid var(--ink);background:transparent;outline:none;width:100%}
-textarea{min-height:130px;resize:vertical}
-#b{font:inherit;font-weight:700;padding:12px;background:var(--blue);color:#fff;border:0;cursor:pointer}
-#b:disabled{opacity:.5}
+form{max-width:340px;margin-top:28px;display:grid;gap:14px}
+input{font:inherit;padding:10px 2px;border:0;border-bottom:2px solid var(--ink);background:transparent;outline:none}
+button{font:inherit;font-weight:700;padding:10px 18px;background:var(--blue);color:#fff;border:0;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 #err{color:#b3261e;font-size:13px;min-height:1em}
-#ok{max-width:480px;margin-top:28px;font-size:20px;font-weight:700;display:grid;gap:16px}
-#ok button{font:inherit;padding:10px;background:transparent;border:2px solid var(--ink);cursor:pointer}
+.bar{display:flex;align-items:center;gap:10px;margin:22px 0 14px}
+.bar span{margin-right:auto;font-weight:700}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:8px;border-bottom:2px solid var(--ink)}
+td{padding:10px 8px;border-bottom:1px solid #14243a33;vertical-align:top}
+td:nth-child(1){white-space:nowrap}
+td:nth-child(7){min-width:260px;white-space:pre-wrap}
+tr.anonim td:nth-child(2){opacity:.6}
+tr.full td:nth-child(2){color:var(--blue);font-weight:700}
+select{font:inherit;font-size:13px;padding:6px;border:2px solid var(--ink);background:transparent;color:var(--ink)}
+select.korilmoqda{background:#f5c518;border-color:#f5c518}
+select.korildi{background:#2e9e5b;border-color:#2e9e5b;color:#fff}
+td button{padding:6px 10px;font-size:13px}
+.code{margin-top:40px;font-size:10px;width:190px;text-align:center}
+.code i{display:block;height:38px;background:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 4px,#000 4px 5px,transparent 5px 8px)}
 </style>
 </head>
 <body>
@@ -38,64 +47,111 @@ textarea{min-height:130px;resize:vertical}
 </div>
 <h1>murojaat</h1>
 
-<div class="tabs">
-  <button class="tab on" data-t="anonim" type="button">Anonim</button>
-  <button class="tab" data-t="full" type="button">Ma'lumotlar bilan</button>
-</div>
-
-<form id="f">
-  <div id="extra" hidden>
-    <input id="name" maxlength="100" placeholder="Ism familiya">
-    <input id="phone" type="tel" minlength="5" maxlength="30" placeholder="Telefon raqam">
-    <input id="faculty" maxlength="100" placeholder="Fakultet">
-    <input id="group" maxlength="30" placeholder="Guruh raqami">
-  </div>
-  <p id="note" hidden>Saqlangan ma'lumotlaringiz ishlatiladi.</p>
-  <textarea id="msg" maxlength="3000" placeholder="Murojaatingizni yozing..." required></textarea>
+<form id="login">
+  <input id="email" type="email" placeholder="Email" required>
+  <input id="pass" type="password" placeholder="Parol" required>
   <div id="err"></div>
-  <button id="b">Yuborish</button>
+  <button>Kirish</button>
 </form>
 
-<div id="ok" hidden>✅ Murojaatingiz qabul qilindi. Rahmat!<button onclick="location.reload()">Yana yuborish</button></div>
+<section id="app" hidden>
+  <div class="bar">
+    <span id="count"></span>
+    <button class="ghost" id="xls">Excel</button>
+    <button class="ghost" id="refresh">Yangilash</button>
+    <button class="ghost" id="out">Chiqish</button>
+  </div>
+  <div class="wrap">
+    <table>
+      <thead><tr><th>Sana</th><th>Turi</th><th>Ism</th><th>Telefon</th><th>Fakultet</th><th>Guruh</th><th>Murojaat</th><th>Status</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</section>
 
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<div class="code"><i></i>dekanga_murojaat</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 
   const SUPABASE_URL = 'https://qfqcuhzflpaozledfpmk.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmcWN1aHpmbHBhb3psZWRmcG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzUwMTksImV4cCI6MjExMjE1MTAxOX0.Tc6lMUR9TVMkwd-MT9tUPUlhozlCbh2GsS2JoPwNfZQ';
 
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-const tabs = document.querySelectorAll('.tab');
-let type = 'anonim';
-const P = new URLSearchParams(location.search);
-const saved = ['name', 'faculty', 'group_no', 'phone'].every(k => P.get(k));
-if (saved) { $('name').value = P.get('name'); $('faculty').value = P.get('faculty'); $('group').value = P.get('group_no'); $('phone').value = P.get('phone'); }
+let all = [];
+const fmt = s => new Date(s).toLocaleString('en-GB', {timeZone: 'Asia/Tashkent', dateStyle: 'short', timeStyle: 'short'});
 $('d').textContent = new Date().toLocaleDateString('en-GB');
 
-tabs.forEach(t => t.onclick = () => {
-  type = t.dataset.t;
-  tabs.forEach(x => x.classList.toggle('on', x === t));
-  $('extra').hidden = type === 'anonim' || saved;
-  $('note').hidden = !(saved && type === 'full');
-  $('name').required = $('phone').required = $('faculty').required = $('group').required = type === 'full' && !saved;
-});
+async function show() {
+  const {data: {session}} = await db.auth.getSession();
+  $('login').hidden = !!session;
+  $('app').hidden = !session;
+  if (session) load();
+}
 
-$('f').onsubmit = async e => {
+async function load() {
+  const {data, error} = await db.from('murojaatlar').select('id,created_at,type,name,phone,faculty,group_no,message,status,can_dm').order('created_at', {ascending: false});
+  const tb = $('rows');
+  tb.replaceChildren();
+  if (error) { $('count').textContent = error.message; return; }
+  all = data;
+  $('count').textContent = data.length + ' ta murojaat';
+  for (const r of data) {
+    const tr = tb.insertRow();
+    tr.className = r.type;
+    [fmt(r.created_at), r.type, r.name || '—', r.phone || '—', r.faculty || '—', r.group_no || '—', r.message]
+      .forEach(v => tr.insertCell().textContent = v);
+    tr.insertCell().append(statusSelect(r));
+    if (r.can_dm) tr.insertCell().append(dmButton(r));
+  }
+}
+
+const STATUS = {yangi: 'Yangi', korilmoqda: "Ko'rib chiqilmoqda", korildi: "Ko'rib chiqildi"};
+
+function statusSelect(r) {
+  const s = document.createElement('select');
+  for (const [v, t] of Object.entries(STATUS)) s.add(new Option(t, v));
+  s.value = s.className = r.status;
+  s.onchange = async () => {
+    const {error} = await db.from('murojaatlar').update({status: s.value}).eq('id', r.id);
+    if (error) { alert(error.message); s.value = r.status; } else r.status = s.value;
+    s.className = r.status;
+  };
+  return s;
+}
+
+function dmButton(r) {
+  const b = document.createElement('button');
+  b.className = 'ghost'; b.textContent = 'Xabar';
+  b.onclick = async () => {
+    const text = prompt('Xabar matni:');
+    if (!text) return;
+    const {error} = await db.from('outbox').insert({murojaat_id: r.id, text});
+    b.textContent = error ? 'Xatolik' : 'Yuborildi';
+  };
+  return b;
+}
+
+$('login').onsubmit = async e => {
   e.preventDefault();
-  const row = {type, message: $('msg').value.trim()};
-  if (type === 'full') Object.assign(row, {name: $('name').value.trim(), phone: $('phone').value.trim(), faculty: $('faculty').value.trim(), group_no: $('group').value.trim()});
-  $('b').disabled = true;
-  const id = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
-  if (id) row.tg_id = id;
-  let error;
-  try { ({error} = await supabase.createClient(SUPABASE_URL, SUPABASE_KEY).from('murojaatlar').insert(row)); }
-  catch (_) { error = true; }
-  if (error) { $('err').textContent = "Xatolik. Qayta urinib ko'ring."; $('b').disabled = false; return; }
-  $('f').hidden = true;
-  document.querySelector('.tabs').hidden = true;
-  $('ok').hidden = false;
+  const {error} = await db.auth.signInWithPassword({email: $('email').value, password: $('pass').value});
+  $('err').textContent = error ? "Email yoki parol noto'g'ri" : '';
+  if (!error) show();
 };
+$('out').onclick = async () => { await db.auth.signOut(); show(); };
+$('refresh').onclick = load;
+$('xls').onclick = () => {
+  const ws = XLSX.utils.json_to_sheet(all.map(r => ({
+    Sana: fmt(r.created_at), Turi: r.type, Ism: r.name || '', Telefon: r.phone || '', Fakultet: r.faculty || '',
+    Guruh: r.group_no || '', Murojaat: r.message, Status: STATUS[r.status]})));
+  ws['!cols'] = [16, 8, 24, 16, 20, 10, 60, 18].map(wch => ({wch}));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Murojaatlar');
+  XLSX.writeFile(wb, 'murojaatlar.xlsx');
+};
+show();
 </script>
 </body>
 </html>
