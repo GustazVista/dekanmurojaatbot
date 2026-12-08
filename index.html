@@ -35,6 +35,8 @@ select{font:inherit;font-size:13px;padding:6px;border:2px solid var(--ink);backg
 select.korilmoqda{background:#f5c518;border-color:#f5c518}
 select.korildi{background:#2e9e5b;border-color:#2e9e5b;color:#fff}
 td button{padding:6px 10px;font-size:13px}
+td button+button{margin-left:6px}
+td button.del{color:#b3261e;border-color:#b3261e}
 .code{margin-top:40px;font-size:10px;width:190px;text-align:center}
 .code i{display:block;height:38px;background:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 4px,#000 4px 5px,transparent 5px 8px)}
 </style>
@@ -104,7 +106,9 @@ async function load() {
     [fmt(r.created_at), r.type, r.name || '—', r.phone || '—', r.faculty || '—', r.group_no || '—', r.message]
       .forEach(v => tr.insertCell().textContent = v);
     tr.insertCell().append(statusSelect(r));
-    if (r.can_dm) tr.insertCell().append(dmButton(r));
+    const act = tr.insertCell();
+    if (r.can_dm) act.append(dmButton(r));
+    act.append(delButton(r, tr));
   }
 }
 
@@ -130,6 +134,20 @@ function dmButton(r) {
     if (!text) return;
     const {error} = await db.from('outbox').insert({murojaat_id: r.id, text});
     b.textContent = error ? 'Xatolik' : 'Yuborildi';
+  };
+  return b;
+}
+
+function delButton(r, tr) {
+  const b = document.createElement('button');
+  b.className = 'ghost del'; b.textContent = "O'chirish";
+  b.onclick = async () => {
+    if (!confirm("Rostdan ham o'chirilsinmi?")) return;
+    const {error} = await db.rpc('wipe_murojaat', {rid: r.id});
+    if (error) return alert(error.message);
+    tr.remove();
+    all = all.filter(x => x.id !== r.id);
+    $('count').textContent = all.length + ' ta murojaat';
   };
   return b;
 }
