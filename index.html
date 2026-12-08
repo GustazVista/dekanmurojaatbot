@@ -28,9 +28,13 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:8px;border-bottom:2px solid var(--ink)}
 td{padding:10px 8px;border-bottom:1px solid #14243a33;vertical-align:top}
 td:nth-child(1){white-space:nowrap}
-td:nth-child(6){min-width:260px;white-space:pre-wrap}
+td:nth-child(7){min-width:260px;white-space:pre-wrap}
 tr.anonim td:nth-child(2){opacity:.6}
 tr.full td:nth-child(2){color:var(--blue);font-weight:700}
+select{font:inherit;font-size:13px;padding:6px;border:2px solid var(--ink);background:transparent;color:var(--ink)}
+select.korilmoqda{background:#f5c518;border-color:#f5c518}
+select.korildi{background:#2e9e5b;border-color:#2e9e5b;color:#fff}
+td button{padding:6px 10px;font-size:13px}
 .code{margin-top:40px;font-size:10px;width:190px;text-align:center}
 .code i{display:block;height:38px;background:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 4px,#000 4px 5px,transparent 5px 8px)}
 </style>
@@ -58,7 +62,7 @@ tr.full td:nth-child(2){color:var(--blue);font-weight:700}
   </div>
   <div class="wrap">
     <table>
-      <thead><tr><th>Sana</th><th>Turi</th><th>Ism</th><th>Telefon</th><th>Fakultet</th><th>Murojaat</th></tr></thead>
+      <thead><tr><th>Sana</th><th>Turi</th><th>Ism</th><th>Telefon</th><th>Fakultet</th><th>Guruh</th><th>Murojaat</th><th>Status</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -68,10 +72,11 @@ tr.full td:nth-child(2){color:var(--blue);font-weight:700}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
+  
 const SUPABASE_URL = 'https://qfqcuhzflpaozledfpmk.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmcWN1aHpmbHBhb3psZWRmcG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzUwMTksImV4cCI6MjExMjE1MTAxOX0.Tc6lMUR9TVMkwd-MT9tUPUlhozlCbh2GsS2JoPwNfZQ';
 
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const fmt = s => new Date(s).toLocaleString('en-GB', {timeZone: 'Asia/Tashkent', dateStyle: 'short', timeStyle: 'short'});
 $('d').textContent = new Date().toLocaleDateString('en-GB');
@@ -84,7 +89,7 @@ async function show() {
 }
 
 async function load() {
-  const {data, error} = await db.from('murojaatlar').select('*').order('created_at', {ascending: false});
+  const {data, error} = await db.from('murojaatlar').select('id,created_at,type,name,phone,faculty,group_no,message,status,can_dm').order('created_at', {ascending: false});
   const tb = $('rows');
   tb.replaceChildren();
   if (error) { $('count').textContent = error.message; return; }
@@ -92,9 +97,37 @@ async function load() {
   for (const r of data) {
     const tr = tb.insertRow();
     tr.className = r.type;
-    [fmt(r.created_at), r.type, r.name || '—', r.phone || '—', r.faculty || '—', r.message]
+    [fmt(r.created_at), r.type, r.name || '—', r.phone || '—', r.faculty || '—', r.group_no || '—', r.message]
       .forEach(v => tr.insertCell().textContent = v);
+    tr.insertCell().append(statusSelect(r));
+    if (r.can_dm) tr.insertCell().append(dmButton(r));
   }
+}
+
+const STATUS = {yangi: 'Yangi', korilmoqda: "Ko'rib chiqilmoqda", korildi: "Ko'rib chiqildi"};
+
+function statusSelect(r) {
+  const s = document.createElement('select');
+  for (const [v, t] of Object.entries(STATUS)) s.add(new Option(t, v));
+  s.value = s.className = r.status;
+  s.onchange = async () => {
+    const {error} = await db.from('murojaatlar').update({status: s.value}).eq('id', r.id);
+    if (error) { alert(error.message); s.value = r.status; } else r.status = s.value;
+    s.className = r.status;
+  };
+  return s;
+}
+
+function dmButton(r) {
+  const b = document.createElement('button');
+  b.className = 'ghost'; b.textContent = 'Xabar';
+  b.onclick = async () => {
+    const text = prompt('Xabar matni:');
+    if (!text) return;
+    const {error} = await db.from('outbox').insert({murojaat_id: r.id, text});
+    b.textContent = error ? 'Xatolik' : 'Yuborildi';
+  };
+  return b;
 }
 
 $('login').onsubmit = async e => {
