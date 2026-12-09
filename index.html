@@ -73,13 +73,12 @@ td button.del{color:#b3261e;border-color:#b3261e}
 
 <div class="code"><i></i>dekanga_murojaat</div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 
   const SUPABASE_URL = 'https://qfqcuhzflpaozledfpmk.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmcWN1aHpmbHBhb3psZWRmcG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzUwMTksImV4cCI6MjExMjE1MTAxOX0.Tc6lMUR9TVMkwd-MT9tUPUlhozlCbh2GsS2JoPwNfZQ';
-
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 let all = [];
@@ -160,14 +159,26 @@ $('login').onsubmit = async e => {
 };
 $('out').onclick = async () => { await db.auth.signOut(); show(); };
 $('refresh').onclick = load;
-$('xls').onclick = () => {
-  const ws = XLSX.utils.json_to_sheet(all.map(r => ({
-    Sana: fmt(r.created_at), Turi: r.type, Ism: r.name || '', Telefon: r.phone || '', Fakultet: r.faculty || '',
-    Guruh: r.group_no || '', Murojaat: r.message, Status: STATUS[r.status]})));
-  ws['!cols'] = [16, 8, 24, 16, 20, 10, 60, 18].map(wch => ({wch}));
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Murojaatlar');
-  XLSX.writeFile(wb, 'murojaatlar.xlsx');
+$('xls').onclick = async () => {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Murojaatlar');
+  ws.columns = [['Sana', 18], ['Turi', 10], ['Ism', 26], ['Telefon', 18], ['Fakultet', 22], ['Guruh', 12], ['Murojaat', 60], ['Status', 20]]
+    .map(([header, width]) => ({header, width}));
+  all.forEach(r => ws.addRow([fmt(r.created_at), r.type, r.name || '', r.phone || '', r.faculty || '',
+    r.group_no || '', r.message, STATUS[r.status]]));
+  const fill = argb => ({type: 'pattern', pattern: 'solid', fgColor: {argb}});
+  const line = {style: 'thin'};
+  ws.eachRow((row, n) => row.eachCell(cell => {
+    cell.border = {top: line, left: line, bottom: line, right: line};
+    cell.alignment = {vertical: 'top', wrapText: true};
+    if (n === 1) cell.fill = fill('FFFFF2CC');
+  }));
+  const color = {yangi: 'FFE7E6E6', korilmoqda: 'FFFFFF00', korildi: 'FF00FF00'};
+  all.forEach((r, i) => ws.getCell(i + 2, 8).fill = fill(color[r.status]));
+  const url = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],
+    {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  Object.assign(document.createElement('a'), {href: url, download: 'murojaatlar.xlsx'}).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 show();
 </script>
